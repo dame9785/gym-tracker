@@ -25,9 +25,10 @@ export function mapWeeklyOverview(workouts: WeeklyOverview[]): WeeklyWorkoutView
       name: workoutExercise.exercise.name,
       sets: workoutExercise.sets,
       reps: workoutExercise.reps ?? 0,
-      weight: workoutExercise.weight ?? 0,
+      weight: workoutExercise.weight ?? null,
       order: workoutExercise.order,
       seconds: workoutExercise.seconds ?? 0,
+      progressionMetric: workoutExercise.exercise.progressionMetric,
     }));
 
     const latestSession = workoutSchedule.sessions.reduce<(typeof workoutSchedule.sessions)[number] | null>((latest, session) => {

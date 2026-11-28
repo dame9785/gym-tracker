@@ -1,4 +1,5 @@
 import type { ProgressionMetric } from '@prisma/client';
+
 export interface ExerciseViewModel {
   id: number;
   name: string;
@@ -21,11 +22,12 @@ export interface WorkoutExerciseViewModel {
   order: number;
   weight: number | null;
   seconds: number;
+  progressionMetric: ProgressionMetric;
 }
 
 export interface WorkoutSessionExerciseViewModel {
   id: number;
-  exerciseId: number; // ID från Exercise-tabellen
+  exerciseId: number;
   workoutExerciseId: number;
   name: string;
   primaryMuscle: string;

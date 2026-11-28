@@ -305,7 +305,7 @@ export default function WorkoutDetailCard({ workouts }: Props) {
                       </div>
                     )}
 
-                    {exercise.weight > 0 && (
+                    {exercise.weight !== null && exercise.weight > 0 && (
                       <div className="bg-background/70 rounded-lg p-3">
                         <p className="text-text-muted mb-1 text-xs">Weight</p>
 

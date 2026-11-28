@@ -40,7 +40,7 @@ export default function EditWorkoutForm({ workout, exericses }: Props) {
       exerciseId: exercise.exerciseId,
       sets: exercise.sets,
       reps: exercise.reps,
-      weight: exercise.weight,
+      weight: exercise.weight ?? 0,
       seconds: exercise.seconds,
       note: exercise.note ?? '',
     })),

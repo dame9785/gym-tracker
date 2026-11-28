@@ -18,7 +18,7 @@ interface WorkoutExercisesViewModel {
   name: string;
   sets: number;
   reps: number;
-  weight: number;
+  weight: number | null; // Måste vara nullable
   seconds: number;
   note: string;
   order: number;

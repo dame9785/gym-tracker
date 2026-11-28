@@ -19,10 +19,11 @@ export class WorkoutMapper {
       name: workoutExercise.exercise.name,
       sets: workoutExercise.sets,
       reps: workoutExercise.reps ?? 0,
-      weight: workoutExercise.weight ?? 0,
+      weight: workoutExercise.weight ?? null,
       seconds: workoutExercise.seconds ?? 0,
       note: workoutExercise.note ?? '',
       order: workoutExercise.order,
+      progressionMetric: workoutExercise.exercise.progressionMetric,
     }));
   }
 
