@@ -50,7 +50,7 @@ export default function WorkoutDayCard({ day, workout, onClick }: WorkoutDayCard
 
   const cardClassName = `
     flex h-full min-h-[220px] w-full min-w-0 flex-col
-    rounded-2xl border-2 p-4 text-left
+    overflow-hidden rounded-2xl border-2 p-4 text-left
     transition-all duration-200
     sm:min-h-[280px]
     ${statusStyles.border}
@@ -60,11 +60,9 @@ export default function WorkoutDayCard({ day, workout, onClick }: WorkoutDayCard
 
   const content = (
     <>
-      {/* Day and status */}
       <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <CalendarDays className="text-text-muted h-4 w-4 shrink-0" />
-
           <span className="text-text-secondary truncate text-sm font-medium sm:text-base">{day}</span>
         </div>
 
@@ -77,28 +75,23 @@ export default function WorkoutDayCard({ day, workout, onClick }: WorkoutDayCard
       </div>
 
       {hasWorkout && workout ? (
-        <div className="mt-6 flex w-full min-w-0 flex-1 flex-col">
-          {/* Workout icon */}
+        <div className="mt-6 flex w-full min-w-0 flex-1 flex-col overflow-hidden">
           <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${statusStyles.iconBackground}`}>
             <Dumbbell className={`h-5 w-5 ${statusStyles.iconColor}`} />
           </div>
 
-          {/* Workout title */}
-          <h3 title={workout.workoutName} className="text-text mt-4 line-clamp-2 min-h-12 w-full min-w-0 text-base leading-snug font-semibold [overflow-wrap:anywhere] break-words sm:text-lg">
+          <h3 title={workout.workoutName} className="text-text mt-4 line-clamp-2 block w-full max-w-full min-w-0 overflow-hidden text-base leading-snug font-semibold [overflow-wrap:anywhere] break-words whitespace-normal sm:text-lg">
             {workout.workoutName}
           </h3>
 
-          {/* Workout information */}
           <div className="mt-auto w-full min-w-0 space-y-3 pt-4">
             <div className="text-text-muted flex min-w-0 items-center gap-2 text-sm sm:text-base">
               <ListChecks className="h-4 w-4 shrink-0" />
-
               <span className="min-w-0 truncate">{workout.exerciseCount} exercises</span>
             </div>
 
             <div className="text-text-muted flex min-w-0 items-center gap-2 text-sm sm:text-base">
               <Clock3 className="h-4 w-4 shrink-0" />
-
               <span className="min-w-0 truncate">{workout.estimatedMinutes} min</span>
             </div>
           </div>
