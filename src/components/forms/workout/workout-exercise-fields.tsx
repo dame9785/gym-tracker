@@ -29,6 +29,9 @@ type Props = {
 };
 
 export default function WorkoutExerciseFields({ index, exercise, exercises, onUpdate, onRemove, labels }: Props) {
+  const selectedExercise = exercises.find((item) => item.id === exercise.exerciseId);
+  const progressionMetric = selectedExercise?.progressionMetric;
+
   return (
     <div className={FormStyles.exerciseCard}>
       {/* Exercise selection */}
@@ -56,23 +59,37 @@ export default function WorkoutExerciseFields({ index, exercise, exercises, onUp
           </FormField>
         </div>
 
-        <div className={FormStyles.formGroup}>
-          <FormField htmlFor={`reps-${index}`} label={labels.reps}>
-            <FormInput id={`reps-${index}`} type="number" min={0} value={exercise.reps} onChange={(e) => onUpdate(index, 'reps', Number(e.target.value))} />
-          </FormField>
-        </div>
+        {progressionMetric === 'WEIGHT' && (
+          <>
+            <div className={FormStyles.formGroup}>
+              <FormField htmlFor={`reps-${index}`} label={labels.reps}>
+                <FormInput id={`reps-${index}`} type="number" min={0} value={exercise.reps} onChange={(e) => onUpdate(index, 'reps', Number(e.target.value))} />
+              </FormField>
+            </div>
 
-        <div className={FormStyles.formGroup}>
-          <FormField htmlFor={`weight-${index}`} label={labels.weight}>
-            <FormInput id={`weight-${index}`} type="number" min={0} step="0.5" value={exercise.weight} onChange={(e) => onUpdate(index, 'weight', Number(e.target.value))} />
-          </FormField>
-        </div>
+            <div className={FormStyles.formGroup}>
+              <FormField htmlFor={`weight-${index}`} label={labels.weight}>
+                <FormInput id={`weight-${index}`} type="number" min={0} step="0.5" value={exercise.weight} onChange={(e) => onUpdate(index, 'weight', Number(e.target.value))} />
+              </FormField>
+            </div>
+          </>
+        )}
 
-        <div className={FormStyles.formGroup}>
-          <FormField htmlFor={`seconds-${index}`} label={labels.seconds}>
-            <FormInput id={`seconds-${index}`} type="number" min={0} value={exercise.seconds} onChange={(e) => onUpdate(index, 'seconds', Number(e.target.value))} />
-          </FormField>
-        </div>
+        {progressionMetric === 'REPS' && (
+          <div className={FormStyles.formGroup}>
+            <FormField htmlFor={`reps-${index}`} label={labels.reps}>
+              <FormInput id={`reps-${index}`} type="number" min={0} value={exercise.reps} onChange={(e) => onUpdate(index, 'reps', Number(e.target.value))} />
+            </FormField>
+          </div>
+        )}
+
+        {progressionMetric === 'TIME' && (
+          <div className={FormStyles.formGroup}>
+            <FormField htmlFor={`seconds-${index}`} label={labels.seconds}>
+              <FormInput id={`seconds-${index}`} type="number" min={0} value={exercise.seconds} onChange={(e) => onUpdate(index, 'seconds', Number(e.target.value))} />
+            </FormField>
+          </div>
+        )}
       </div>
 
       {/* Note */}
