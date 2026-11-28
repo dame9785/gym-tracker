@@ -82,11 +82,7 @@ enum GoalType {
   MAINTENANCE
 }
 
-enum ProgressionMetric {
-  WEIGHT
-  REPS
-  TIME
-}
+
 
 model Goal {
   id     Int @id @default(autoincrement())
@@ -401,4 +397,10 @@ enum ActivityLevel {
 enum MetabolicSex {
   MALE
   FEMALE
+}
+
+enum ProgressionMetric {
+  WEIGHT
+  REPS
+  TIME
 }
