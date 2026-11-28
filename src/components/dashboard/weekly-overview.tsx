@@ -17,13 +17,13 @@ interface WeeklyOverviewProps {
 }
 
 const week = [
-  { name: 'Måndag', short: 'Mån' },
-  { name: 'Tisdag', short: 'Tis' },
-  { name: 'Onsdag', short: 'Ons' },
-  { name: 'Torsdag', short: 'Tor' },
-  { name: 'Fredag', short: 'Fre' },
-  { name: 'Lördag', short: 'Lör' },
-  { name: 'Söndag', short: 'Sön' },
+  { name: 'Måndag', short: 'Mån', mobile: 'M' },
+  { name: 'Tisdag', short: 'Tis', mobile: 'T' },
+  { name: 'Onsdag', short: 'Ons', mobile: 'O' },
+  { name: 'Torsdag', short: 'Tor', mobile: 'T' },
+  { name: 'Fredag', short: 'Fre', mobile: 'F' },
+  { name: 'Lördag', short: 'Lör', mobile: 'L' },
+  { name: 'Söndag', short: 'Sön', mobile: 'S' },
 ];
 
 const plannedStatus = {
@@ -89,7 +89,7 @@ export default function WeeklyOverview({ workouts }: WeeklyOverviewProps) {
       {/* Mobile and tablet view */}
       <div className="mt-5 lg:hidden">
         {/* Week selector */}
-        <div className="mb-4 grid grid-cols-7 gap-1.5 sm:gap-2">
+        <div className="mb-4 grid min-w-0 grid-cols-7 gap-1 min-[360px]:gap-1.5 sm:gap-2">
           {week.map((day, index) => {
             const workout = getWorkoutForDay(day.name);
             const isSelected = selectedDayIndex === index;
@@ -104,15 +104,26 @@ export default function WeeklyOverview({ workouts }: WeeklyOverviewProps) {
                 onClick={() => setManualSelectedDayIndex(index)}
                 ariaLabel={`${day.name}${isToday ? ', today' : ''}`}
                 ariaPressed={isSelected}
-                className={`!flex !min-w-0 !flex-col !items-center !justify-center !gap-2 !rounded-xl !border !px-1 !py-3 transition-all duration-200 ${
+                className={`!flex !w-full !min-w-0 !flex-col !items-center !justify-center !gap-1 !rounded-lg !border !px-0 !py-2 transition-all duration-200 min-[360px]:!rounded-xl min-[360px]:!py-3 ${
                   isSelected ? '!border-primary !bg-primary/15 !text-primary !shadow-lg !shadow-black/20' : '!border-border !bg-background/80 !text-text-secondary hover:!border-border-hover'
                 }`}
+                contentClassName="!flex !w-full !flex-col !items-center !justify-center !gap-1"
               >
-                <span className="text-xs font-semibold sm:text-sm">{day.short}</span>
+                <span className="text-xs font-semibold min-[360px]:hidden">{day.mobile}</span>
 
-                <span className="flex h-5 w-5 items-center justify-center">{getDayIndicator(workout)}</span>
+                <span className="hidden text-xs font-semibold min-[360px]:inline sm:text-sm">{day.short}</span>
 
-                {isToday ? <span className="text-primary text-xs font-bold">IDAG</span> : <span className="h-3" />}
+                <span className="flex h-4 w-4 items-center justify-center min-[360px]:h-5 min-[360px]:w-5">{getDayIndicator(workout)}</span>
+
+                {isToday ? (
+                  <>
+                    <span className="bg-primary h-1.5 w-1.5 rounded-full min-[360px]:hidden" aria-hidden="true" />
+
+                    <span className="text-primary hidden text-[10px] font-bold min-[360px]:inline sm:text-xs">IDAG</span>
+                  </>
+                ) : (
+                  <span className="h-1.5 min-[360px]:h-3" />
+                )}
               </Button>
             );
           })}

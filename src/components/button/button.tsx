@@ -15,6 +15,7 @@ type Props = {
   disabled?: boolean;
   href?: string;
   className?: string;
+  contentClassName?: string;
   type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
   onClick?: MouseEventHandler<HTMLButtonElement>;
   ariaLabel?: string;
@@ -26,7 +27,7 @@ type Props = {
   ariaExpanded?: boolean;
 };
 
-export default function Button({ children, variant = 'primary', size = 'md', loading = false, disabled = false, href, className = '', type = 'button', onClick, ariaLabel, ariaPressed, role, ariaSelected, ariaControls, tabIndex, id, ariaExpanded }: Props) {
+export default function Button({ children, variant = 'primary', size = 'md', loading = false, disabled = false, href, className = '', contentClassName = '', type = 'button', onClick, ariaLabel, ariaPressed, role, ariaSelected, ariaControls, tabIndex, id, ariaExpanded }: Props) {
   const isDisabled = disabled || loading;
 
   const buttonClassName = [styles.button, styles[variant], styles[size], isDisabled ? styles.disabled : '', className].filter(Boolean).join(' ');
@@ -34,7 +35,8 @@ export default function Button({ children, variant = 'primary', size = 'md', loa
   const content = (
     <>
       {loading && <span className={styles.spinner} aria-hidden="true" />}
-      <span className="inline-flex items-center justify-center gap-2">{children}</span>
+
+      <span className={`inline-flex items-center justify-center gap-2 ${contentClassName}`}>{children}</span>
     </>
   );
 
