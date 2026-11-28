@@ -13,33 +13,24 @@ type Props = {
 };
 
 type ChartPoint = {
-  dateKey: string;
+  sessionKey: string;
   dateLabel: string;
   value: number;
   setCount: number;
 };
 
-function getDateKey(value: string): string {
+function formatDateLabel(value: string): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
     return '';
   }
 
-  // Group sets by local calendar day.
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
-
-function formatDateLabel(dateKey: string): string {
-  const date = new Date(`${dateKey}T12:00:00`);
-
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleString('en-US', {
     day: 'numeric',
     month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -53,40 +44,38 @@ export default function ExerciseChart({ history, metric }: Props) {
   const data = useMemo<ChartPoint[]>(() => {
     const grouped = new Map<string, ExerciseProgressEntry[]>();
 
+    // Group sets by workout session finish time.
     for (const entry of history) {
-      const dateKey = getDateKey(entry.loggedAt);
+      const date = new Date(entry.loggedAt);
 
-      if (!dateKey) {
+      if (Number.isNaN(date.getTime())) {
         continue;
       }
 
-      const dayEntries = grouped.get(dateKey) ?? [];
+      const sessionKey = date.toISOString();
+      const sessionEntries = grouped.get(sessionKey) ?? [];
 
-      dayEntries.push(entry);
-      grouped.set(dateKey, dayEntries);
+      sessionEntries.push(entry);
+      grouped.set(sessionKey, sessionEntries);
     }
 
     return Array.from(grouped.entries())
       .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
-      .map(([dateKey, entries]) => {
-        const values = entries.map((entry) => {
-          if (metric === 'weight') {
-            return Number.isFinite(entry.weight) ? entry.weight : 0;
-          }
+      .flatMap(([sessionKey, entries]) => {
+        const values = entries.map((entry) => entry[metric]).filter((value): value is number => value !== null && Number.isFinite(value));
 
-          if (metric === 'reps') {
-            return Number.isFinite(entry.reps) ? entry.reps : 0;
-          }
+        if (values.length === 0) {
+          return [];
+        }
 
-          return Number.isFinite(entry.seconds) ? (entry.seconds ?? 0) : 0;
-        });
-
-        return {
-          dateKey,
-          dateLabel: formatDateLabel(dateKey),
-          value: Math.max(...values),
-          setCount: entries.length,
-        };
+        return [
+          {
+            sessionKey,
+            dateLabel: formatDateLabel(sessionKey),
+            value: Math.max(...values),
+            setCount: values.length,
+          },
+        ];
       });
   }, [history, metric]);
 
@@ -104,9 +93,9 @@ export default function ExerciseChart({ history, metric }: Props) {
     <div className="border-border bg-background/50 mt-4 min-w-0 rounded-xl border p-3 sm:p-5">
       <div className="mb-3 flex flex-col items-start gap-2 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between sm:mb-4">
         <div>
-          <p className="text-text text-sm font-medium">{metricLabel} per Training Day</p>
+          <p className="text-text text-sm font-medium">{metricLabel} per Workout Session</p>
 
-          <p className="text-text-muted mt-1 text-xs">Each point shows the highest recorded value for that day.</p>
+          <p className="text-text-muted mt-1 text-xs">Each point shows the highest recorded value for that workout session.</p>
         </div>
 
         <div className="text-left min-[420px]:text-right">
@@ -114,20 +103,25 @@ export default function ExerciseChart({ history, metric }: Props) {
             {formatValue(maxValue)} {unit}
           </p>
 
-          <p className="text-text-muted text-xs">Best Daily Result</p>
+          <p className="text-text-muted text-xs">Best Session Result</p>
         </div>
       </div>
 
       <div className="h-56 w-full min-w-0 min-[420px]:h-60 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 4 }}>
+          <LineChart data={data} margin={{ top: 8, right: 12, left: -18, bottom: 4 }}>
             <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
 
-            <XAxis dataKey="dateLabel" tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} tickLine={false} axisLine={{ stroke: 'var(--color-border-hover)' }} minTickGap={14} />
+            <XAxis dataKey="sessionKey" type="category" tickFormatter={(value: string) => formatDateLabel(value)} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} tickLine={false} axisLine={{ stroke: 'var(--color-border-hover)' }} minTickGap={14} interval="preserveStartEnd" />
 
             <YAxis domain={[0, (dataMax: number) => Math.max(dataMax, 1) * 1.15]} allowDecimals={metric === 'weight'} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} tickLine={false} axisLine={false} width={40} tickFormatter={(value: number) => formatValue(value)} />
 
             <Tooltip
+              shared={false}
+              cursor={{
+                stroke: 'var(--color-text-muted)',
+                strokeDasharray: '4 4',
+              }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) {
                   return null;
@@ -140,16 +134,18 @@ export default function ExerciseChart({ history, metric }: Props) {
                 }
 
                 return (
-                  <div className="border-border-hover bg-surface rounded-lg border px-3 py-2 shadow-xl">
+                  <div className="border-border-hover bg-surface rounded-lg border px-4 py-3 shadow-xl">
                     <p className="text-text-muted text-xs">
-                      {new Date(`${point.dateKey}T12:00:00`).toLocaleDateString('en-US', {
+                      {new Date(point.sessionKey).toLocaleString('en-US', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
                       })}
                     </p>
 
-                    <p className="text-text mt-1 text-sm font-semibold">
+                    <p className="text-text mt-2 text-lg font-bold">
                       {formatValue(point.value)} {unit}
                     </p>
 
@@ -158,10 +154,6 @@ export default function ExerciseChart({ history, metric }: Props) {
                     </p>
                   </div>
                 );
-              }}
-              cursor={{
-                stroke: 'var(--color-text-muted)',
-                strokeDasharray: '4 4',
               }}
             />
 
@@ -172,12 +164,13 @@ export default function ExerciseChart({ history, metric }: Props) {
               stroke="var(--color-info)"
               strokeWidth={2.5}
               dot={{
-                r: data.length === 1 ? 5 : 3,
+                r: 7,
                 fill: 'var(--color-info)',
-                strokeWidth: 0,
+                stroke: 'var(--color-surface)',
+                strokeWidth: 2,
               }}
               activeDot={{
-                r: 6,
+                r: 10,
                 fill: 'var(--color-info)',
                 stroke: 'var(--color-surface)',
                 strokeWidth: 2,
@@ -189,7 +182,7 @@ export default function ExerciseChart({ history, metric }: Props) {
         </ResponsiveContainer>
       </div>
 
-      <p className="text-text-muted mt-3 text-xs leading-5">{data.length === 1 ? 'You have one recorded training day. As you record more workouts, your progress over time will appear here.' : `${data.length} training days displayed from oldest to newest entry.`}</p>
+      <p className="text-text-muted mt-3 text-xs leading-5">{data.length === 1 ? 'You have one recorded workout session. As you complete more workouts, your progress over time will appear here.' : `${data.length} workout sessions displayed from oldest to newest.`}</p>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import FormField from '@/components/ui/form-field';
 import FormInput from '@/components/ui/form-input';
 import FormTextarea from '@/components/ui/form-textarea';
 import MuscleGroupSelector from '@/components/forms/exercise/muscle-group-selector';
+
 import Link from 'next/link';
 
 const sectionClass = 'min-w-0 w-full rounded-2xl border border-border bg-surface p-4 sm:p-7';
@@ -34,6 +35,7 @@ export default function RegisterForm() {
     primaryMuscle: '',
     secondaryMuscles: [],
     equipment: '',
+    progressionMetric: 'WEIGHT',
     description: '',
     instructions: '',
     techniqueTips: '',
@@ -106,6 +108,7 @@ export default function RegisterForm() {
       submission.set('primaryMuscle', validation.data.primaryMuscle);
       submission.set('secondaryMuscles', JSON.stringify(validation.data.secondaryMuscles));
       submission.set('equipment', validation.data.equipment ?? '');
+      submission.set('progressionMetric', validation.data.progressionMetric);
       submission.set('description', validation.data.description);
       submission.set('instructions', validation.data.instructions);
       submission.set('techniqueTips', validation.data.techniqueTips ?? '');
@@ -178,6 +181,21 @@ export default function RegisterForm() {
               error={errors.equipment}
             >
               <FormInput id="equipment" name="equipment" type="text" placeholder="e.g. Kettlebell, dumbbells or none" value={formData.equipment ?? ''} onChange={handleChange} maxLength={50} disabled={isSaving} aria-invalid={!!errors.equipment} />
+            </FormField>
+
+            <FormField htmlFor="progressionMetric" label="Progression metric" required error={errors.progressionMetric} hint="Choose what you want to track for this exercise.">
+              <select
+                id="progressionMetric"
+                name="progressionMetric"
+                value={formData.progressionMetric}
+                onChange={handleChange}
+                disabled={isSaving}
+                className="border-border bg-surface text-text focus:border-primary focus:ring-primary/20 min-h-12 w-full rounded-xl border px-4 text-sm transition outline-none focus:ring-2"
+              >
+                <option value="WEIGHT">Weight (kg)</option>
+                <option value="REPS">Repetitions</option>
+                <option value="TIME">Time (seconds)</option>
+              </select>
             </FormField>
           </div>
         </section>

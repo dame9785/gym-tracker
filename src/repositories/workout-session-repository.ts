@@ -218,6 +218,7 @@ export class WorkoutSessionRepository {
                 exerciseImagePath: exercise.imagePath,
                 exerciseEquipment: exercise.equipment,
                 exerciseDescription: exercise.description,
+                progressionMetric: exercise.progressionMetric,
                 exerciseInstructions: exercise.instructions,
                 exerciseTechniqueTips: exercise.techniqueTips,
                 primaryMuscle,

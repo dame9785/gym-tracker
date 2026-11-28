@@ -52,6 +52,7 @@ export class ExerciseRepository {
         slug,
         name: dto.name,
         equipment: dto.equipment || null,
+        progressionMetric: dto.progressionMetric,
         imagePath: dto.imagePath ?? null,
         description: dto.description,
         instructions: dto.instructions,
@@ -135,6 +136,9 @@ export class ExerciseRepository {
         }),
         ...(dto.equipment !== undefined && {
           equipment: dto.equipment || null,
+        }),
+        ...(dto.progressionMetric !== undefined && {
+          progressionMetric: dto.progressionMetric,
         }),
         ...(dto.imagePath !== undefined && {
           imagePath: dto.imagePath,

@@ -1,3 +1,5 @@
+import type { ProgressionMetric } from '@prisma/client';
+
 export interface ProgressApiResponse {
   weightProgress: WeightProgress | null;
   exerciseProgress: ExerciseProgress[];
@@ -19,12 +21,13 @@ export interface ExerciseProgress {
   exerciseId: number;
   exerciseName: string;
   equipment: string | null;
+  progressionMetric: ProgressionMetric;
   history: ExerciseProgressEntry[];
 }
 
 export interface ExerciseProgressEntry {
-  weight: number;
-  reps: number;
-  seconds?: number;
+  weight: number | null;
+  reps: number | null;
+  seconds: number | null;
   loggedAt: string;
 }

@@ -20,15 +20,12 @@ const exerciseProgressSelect = {
   finishedAt: true,
   exercises: {
     select: {
+      exerciseName: true,
+      exerciseEquipment: true,
+      progressionMetric: true,
       workoutExercise: {
         select: {
-          exercise: {
-            select: {
-              id: true,
-              name: true,
-              equipment: true,
-            },
-          },
+          exerciseId: true,
         },
       },
       sets: {

@@ -90,41 +90,52 @@ export default function SelectedWorkout({ workout }: Props) {
         </div>
 
         <div className="space-y-3">
-          {workout.exercises.map((exercise) => (
-            <div key={exercise.exerciseId} className="group border-border bg-surface/60 hover:border-border-hover hover:bg-surface-hover/40 flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors duration-200 sm:gap-4 sm:p-4">
-              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                <div className="bg-surface-secondary text-text-muted group-hover:bg-primary/10 group-hover:text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors sm:h-10 sm:w-10">{exercise.order}</div>
+          {workout.exercises.map((exercise) => {
+            const hasTime = exercise.seconds > 0;
+            const hasWeight = exercise.weight !== null;
 
-                <div className="min-w-0">
-                  <h5 className="text-text-secondary truncate text-sm font-medium sm:text-base">{exercise.name}</h5>
+            return (
+              <div key={exercise.exerciseId} className="group border-border bg-surface/60 hover:border-border-hover hover:bg-surface-hover/40 flex min-w-0 items-center justify-between gap-3 rounded-xl border p-3 transition-colors duration-200 sm:gap-4 sm:p-4">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <div className="bg-surface-secondary text-text-muted group-hover:bg-primary/10 group-hover:text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors sm:h-10 sm:w-10">{exercise.order}</div>
 
-                  <p className="text-text-muted mt-1 text-xs sm:text-sm">
-                    {exercise.sets} sets
-                    {exercise.reps > 0 && (
-                      <>
-                        <span className="text-text-muted mx-2">•</span>
-                        {exercise.reps} reps
-                      </>
-                    )}
-                    {exercise.seconds > 0 && (
-                      <>
-                        <span className="text-text-muted mx-2">•</span>
-                        {exercise.seconds} seconds
-                      </>
-                    )}
-                  </p>
+                  <div className="min-w-0">
+                    <h5 className="text-text-secondary truncate text-sm font-medium sm:text-base">{exercise.name}</h5>
+
+                    <p className="text-text-muted mt-1 text-xs sm:text-sm">
+                      {exercise.sets} sets
+                      {exercise.reps > 0 && (
+                        <>
+                          <span className="text-text-muted mx-2">•</span>
+                          {exercise.reps} reps
+                        </>
+                      )}
+                      {hasTime && (
+                        <>
+                          <span className="text-text-muted mx-2">•</span>
+                          {exercise.seconds} seconds
+                        </>
+                      )}
+                    </p>
+                  </div>
                 </div>
+
+                {hasTime ? (
+                  <div className="border-primary/20 bg-primary/[0.06] flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
+                    <Clock3 className="text-primary h-3.5 w-3.5 sm:h-4 sm:w-4" />
+
+                    <span className="text-primary text-xs font-medium sm:text-sm">{exercise.seconds} sec</span>
+                  </div>
+                ) : hasWeight ? (
+                  <div className="border-primary/20 bg-primary/[0.06] flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
+                    <Scale className="text-primary h-3.5 w-3.5 sm:h-4 sm:w-4" />
+
+                    <span className="text-primary text-xs font-medium sm:text-sm">{exercise.weight} kg</span>
+                  </div>
+                ) : null}
               </div>
-
-              {exercise.weight !== null && (
-                <div className="border-primary/20 bg-primary/[0.06] flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
-                  <Scale className="text-primary h-3.5 w-3.5 sm:h-4 sm:w-4" />
-
-                  <span className="text-primary text-xs font-medium sm:text-sm">{exercise.weight} kg</span>
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

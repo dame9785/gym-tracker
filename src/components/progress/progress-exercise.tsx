@@ -19,65 +19,82 @@ type Props = {
 
 export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
   const [selectedExerciseId, setSelectedExerciseId] = useState<number | null>(exerciseProgress[0]?.exerciseId ?? null);
-
   const [chartMetric, setChartMetric] = useState<ChartMetric>(metric);
 
   const selectedExercise = exerciseProgress.find((exercise) => exercise.exerciseId === selectedExerciseId);
 
-  const isPlank = /plank/i.test(selectedExercise?.exerciseName ?? '');
+  const progressionMetric = selectedExercise?.progressionMetric;
 
-  const activeChartMetric: ChartMetric = isPlank ? 'seconds' : chartMetric;
+  const isWeightExercise = progressionMetric === 'WEIGHT';
+  const isRepsExercise = progressionMetric === 'REPS';
+  const isTimeExercise = progressionMetric === 'TIME';
+
+  const activeChartMetric: ChartMetric = isTimeExercise ? 'seconds' : isRepsExercise ? 'reps' : chartMetric;
 
   const history = useMemo(() => [...(selectedExercise?.history ?? [])].sort((a, b) => new Date(a.loggedAt).getTime() - new Date(b.loggedAt).getTime()), [selectedExercise]);
 
-  const first = history[0];
   const current = history.at(-1);
 
-  const weightChange = first && current ? current.weight - first.weight : null;
+  // Separate history by progression metric.
+  const weightHistory = history.filter((entry) => entry.weight !== null);
+  const repsHistory = history.filter((entry) => entry.reps !== null);
+  const secondsHistory = history.filter((entry) => entry.seconds !== null);
 
-  const weightChangePercent = first && current && first.weight > 0 && weightChange !== null ? (weightChange / first.weight) * 100 : null;
+  // Weight statistics.
+  const firstWeight = weightHistory[0]?.weight ?? null;
+  const currentWeight = weightHistory.at(-1)?.weight ?? null;
 
-  const bestWeight = history.reduce((best, entry) => (entry.weight > 0 ? Math.max(best, entry.weight) : best), 0);
+  const weightChange = firstWeight !== null && currentWeight !== null ? currentWeight - firstWeight : null;
 
-  const bestReps = history.reduce((best, entry) => (entry.reps > 0 ? Math.max(best, entry.reps) : best), 0);
+  const bestWeight = Math.max(0, ...weightHistory.map((entry) => entry.weight!));
 
-  const bestSeconds = history.reduce((best, entry) => ((entry.seconds ?? 0) > 0 ? Math.max(best, entry.seconds ?? 0) : best), 0);
+  // Repetition statistics.
+  const firstReps = repsHistory[0]?.reps ?? null;
+  const currentReps = repsHistory.at(-1)?.reps ?? null;
+
+  const repsChange = firstReps !== null && currentReps !== null ? currentReps - firstReps : null;
+
+  const bestReps = Math.max(0, ...repsHistory.map((entry) => entry.reps!));
+
+  // Time statistics.
+  const firstSeconds = secondsHistory[0]?.seconds ?? null;
+  const currentSeconds = secondsHistory.at(-1)?.seconds ?? null;
+
+  const secondsChange = firstSeconds !== null && currentSeconds !== null ? currentSeconds - firstSeconds : null;
+
+  const bestSeconds = Math.max(0, ...secondsHistory.map((entry) => entry.seconds!));
 
   const trainingDays = new Set(history.map((entry) => new Date(entry.loggedAt).toLocaleDateString('en-US'))).size;
 
-  const bestWeightEntry = history.find((entry) => entry.weight > 0 && entry.weight === bestWeight);
+  const bestWeightEntry = weightHistory.find((entry) => entry.weight === bestWeight);
+  const bestRepsEntry = repsHistory.find((entry) => entry.reps === bestReps);
+  const bestSecondsEntry = secondsHistory.find((entry) => entry.seconds === bestSeconds);
 
-  const bestRepsEntry = history.find((entry) => entry.reps > 0 && entry.reps === bestReps);
-
-  const bestSecondsEntry = history.find((entry) => (entry.seconds ?? 0) > 0 && entry.seconds === bestSeconds);
-
-  // Mark records only when they exceed a previous valid result.
+  // Track new personal records.
   const { newWeightRecords, newRepsRecords, newSecondsRecords } = history.reduce(
     (records, entry) => {
-      const seconds = entry.seconds ?? 0;
-
-      if (entry.weight > 0 && records.highestWeight !== null && entry.weight > records.highestWeight) {
+      if (entry.weight !== null && records.highestWeight !== null && entry.weight > records.highestWeight) {
         records.newWeightRecords.add(entry);
       }
 
-      if (entry.reps > 0 && records.highestReps !== null && entry.reps > records.highestReps) {
+      if (entry.reps !== null && records.highestReps !== null && entry.reps > records.highestReps) {
         records.newRepsRecords.add(entry);
       }
 
-      if (seconds > 0 && records.highestSeconds !== null && seconds > records.highestSeconds) {
+      if (entry.seconds !== null && records.highestSeconds !== null && entry.seconds > records.highestSeconds) {
         records.newSecondsRecords.add(entry);
       }
 
-      if (entry.weight > 0) {
+      if (entry.weight !== null) {
         records.highestWeight = records.highestWeight === null ? entry.weight : Math.max(records.highestWeight, entry.weight);
       }
 
-      if (entry.reps > 0) {
+      if (entry.reps !== null) {
         records.highestReps = records.highestReps === null ? entry.reps : Math.max(records.highestReps, entry.reps);
       }
 
-      if (seconds > 0) {
-        records.highestSeconds = records.highestSeconds === null ? seconds : Math.max(records.highestSeconds, seconds);
+      if (entry.seconds !== null) {
+        records.highestSeconds = records.highestSeconds === null ? entry.seconds : Math.max(records.highestSeconds, entry.seconds);
       }
 
       return records;
@@ -91,6 +108,18 @@ export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
       newSecondsRecords: new Set<(typeof history)[number]>(),
     },
   );
+
+  // Select the relevant progression values.
+  const firstValue = isWeightExercise ? firstWeight : isRepsExercise ? firstReps : firstSeconds;
+  const currentValue = isWeightExercise ? currentWeight : isRepsExercise ? currentReps : currentSeconds;
+
+  const progressionChange = isWeightExercise ? weightChange : isRepsExercise ? repsChange : secondsChange;
+
+  const progressionUnit = isWeightExercise ? 'kg' : isRepsExercise ? 'reps' : 'seconds';
+
+  const progressionLabel = isWeightExercise ? 'Weight Progress' : isRepsExercise ? 'Repetition Progress' : 'Time Progress';
+
+  const progressionPercent = firstValue !== null && firstValue > 0 && progressionChange !== null ? (progressionChange / firstValue) * 100 : null;
 
   return (
     <section className="border-border from-surface to-background mb-8 rounded-2xl border bg-linear-to-br p-4 sm:mb-10 sm:p-6">
@@ -113,8 +142,18 @@ export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
                 id="progress-exercise"
                 value={selectedExerciseId ?? ''}
                 onChange={(event) => {
-                  setSelectedExerciseId(Number(event.target.value));
-                  setChartMetric(metric === 'seconds' ? 'seconds' : 'weight');
+                  const nextId = Number(event.target.value);
+                  const nextExercise = exerciseProgress.find((exercise) => exercise.exerciseId === nextId);
+
+                  setSelectedExerciseId(nextId);
+
+                  if (nextExercise?.progressionMetric === 'TIME') {
+                    setChartMetric('seconds');
+                  } else if (nextExercise?.progressionMetric === 'REPS') {
+                    setChartMetric('reps');
+                  } else {
+                    setChartMetric('weight');
+                  }
                 }}
               >
                 {exerciseProgress.map((exercise) => (
@@ -130,74 +169,81 @@ export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
             <>
               {history.length > 0 ? (
                 <>
+                  {/* Statistics */}
                   <div className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-5 sm:grid-cols-3 sm:gap-4">
-                    <StatCard
-                      label={isPlank ? 'Latest Time' : 'Latest Result'}
-                      value={isPlank ? `${current?.seconds ?? 0} sec` : `${current?.weight ?? 0} kg`}
-                      detail={isPlank ? 'Most recently recorded plank time' : current ? `${current.reps} reps` : 'No results'}
-                      icon={<Weight className="h-4 w-4" />}
-                    />
+                    {isWeightExercise && (
+                      <>
+                        <StatCard label="Latest Weight" value={`${currentWeight ?? '—'} kg`} detail={current?.reps !== null && current?.reps !== undefined ? `${current.reps} reps` : 'No reps recorded'} icon={<Weight className="h-4 w-4" />} />
 
-                    <StatCard
-                      label={isPlank ? 'Personal Time Record' : 'Best Weight'}
-                      value={isPlank ? `${bestSeconds} sec` : `${bestWeight} kg`}
-                      detail={isPlank ? (bestSecondsEntry ? `Achieved ${new Date(bestSecondsEntry.loggedAt).toLocaleDateString('en-US')}` : 'No record yet') : bestWeightEntry ? `Achieved ${new Date(bestWeightEntry.loggedAt).toLocaleDateString('en-US')}` : 'No valid weight recorded'}
-                      icon={<Trophy className="h-4 w-4" />}
-                    />
+                        <StatCard label="Best Weight" value={`${bestWeight > 0 ? bestWeight : '—'} kg`} detail={bestWeightEntry ? `Achieved ${new Date(bestWeightEntry.loggedAt).toLocaleDateString('en-US')}` : 'No record yet'} icon={<Trophy className="h-4 w-4" />} />
 
-                    <StatCard
-                      label={isPlank ? 'Training Days' : 'Most Reps'}
-                      value={isPlank ? String(trainingDays) : String(bestReps)}
-                      detail={isPlank ? 'Days with recorded training' : bestRepsEntry ? `Achieved ${new Date(bestRepsEntry.loggedAt).toLocaleDateString('en-US')}` : 'No valid reps recorded'}
-                      icon={<Repeat2 className="h-4 w-4" />}
-                    />
+                        <StatCard label="Most Reps" value={bestReps > 0 ? String(bestReps) : '—'} detail={bestRepsEntry ? `Achieved ${new Date(bestRepsEntry.loggedAt).toLocaleDateString('en-US')}` : 'No record yet'} icon={<Repeat2 className="h-4 w-4" />} />
+                      </>
+                    )}
+
+                    {isRepsExercise && (
+                      <>
+                        <StatCard label="Latest Reps" value={currentReps !== null ? String(currentReps) : '—'} detail="Most recently recorded repetitions" icon={<Repeat2 className="h-4 w-4" />} />
+
+                        <StatCard label="Personal Rep Record" value={bestReps > 0 ? String(bestReps) : '—'} detail={bestRepsEntry ? `Achieved ${new Date(bestRepsEntry.loggedAt).toLocaleDateString('en-US')}` : 'No record yet'} icon={<Trophy className="h-4 w-4" />} />
+
+                        <StatCard label="Training Days" value={String(trainingDays)} detail="Days with recorded training" icon={<Dumbbell className="h-4 w-4" />} />
+                      </>
+                    )}
+
+                    {isTimeExercise && (
+                      <>
+                        <StatCard label="Latest Time" value={`${currentSeconds ?? '—'} sec`} detail="Most recently recorded time" icon={<Weight className="h-4 w-4" />} />
+
+                        <StatCard label="Personal Time Record" value={`${bestSeconds > 0 ? bestSeconds : '—'} sec`} detail={bestSecondsEntry ? `Achieved ${new Date(bestSecondsEntry.loggedAt).toLocaleDateString('en-US')}` : 'No record yet'} icon={<Trophy className="h-4 w-4" />} />
+
+                        <StatCard label="Training Days" value={String(trainingDays)} detail="Days with recorded training" icon={<Dumbbell className="h-4 w-4" />} />
+                      </>
+                    )}
                   </div>
 
-                  {!isPlank && first && current && (
+                  {/* Progress since first entry */}
+                  {firstValue !== null && currentValue !== null && progressionChange !== null && (
                     <div className="border-border bg-surface/50 mt-4 rounded-xl border p-3 sm:p-4">
                       <div className="text-text-secondary flex items-center gap-2">
-                        {weightChange !== null && weightChange > 0 ? <ArrowUpRight className="text-success h-4 w-4" /> : weightChange !== null && weightChange < 0 ? <ArrowDownRight className="text-danger h-4 w-4" /> : <TrendingUp className="text-text-muted h-4 w-4" />}
+                        {progressionChange > 0 ? <ArrowUpRight className="text-success h-4 w-4" /> : progressionChange < 0 ? <ArrowDownRight className="text-danger h-4 w-4" /> : <TrendingUp className="text-text-muted h-4 w-4" />}
 
-                        <h3 className="text-sm leading-5 font-medium">Weight Progress Since First Entry</h3>
+                        <h3 className="text-sm leading-5 font-medium">{progressionLabel} Since First Entry</h3>
                       </div>
 
                       <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <p className={`text-2xl font-bold ${weightChange !== null && weightChange > 0 ? 'text-success' : weightChange !== null && weightChange < 0 ? 'text-danger' : 'text-text'}`}>
-                          {weightChange !== null && weightChange > 0 ? '+' : ''}
-                          {weightChange !== null ? weightChange.toLocaleString('en-US') : '—'} kg
+                        <p className={`text-2xl font-bold ${progressionChange > 0 ? 'text-success' : progressionChange < 0 ? 'text-danger' : 'text-text'}`}>
+                          {progressionChange > 0 ? '+' : ''}
+                          {progressionChange.toLocaleString('en-US')} {progressionUnit}
                         </p>
 
-                        <p className="text-text-secondary text-sm leading-5">{weightChangePercent !== null ? `(${weightChangePercent > 0 ? '+' : ''}${weightChangePercent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%)` : '(Percentage cannot be calculated from 0 kg)'}</p>
+                        {progressionPercent !== null && (
+                          <p className="text-text-secondary text-sm leading-5">
+                            ({progressionPercent > 0 ? '+' : ''}
+                            {progressionPercent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%)
+                          </p>
+                        )}
                       </div>
 
                       <p className="text-text-muted mt-2 text-xs">
-                        First: {first.weight} kg · Latest: {current.weight} kg
+                        First: {firstValue} {progressionUnit} · Latest: {currentValue} {progressionUnit}
                       </p>
                     </div>
                   )}
 
-                  {isPlank && first && current && (
-                    <div className="border-border bg-surface/50 mt-4 rounded-xl border p-3 sm:p-4">
-                      <h3 className="text-text-secondary text-sm font-medium">Time Progress Since First Entry</h3>
-
-                      <p className="text-text-secondary mt-2 text-sm">
-                        First: {first.seconds ?? 0} seconds
-                        {' · '}
-                        Latest: {current.seconds ?? 0} seconds
-                      </p>
-                    </div>
-                  )}
-
+                  {/* Chart */}
                   <div className="mt-6 min-w-0 sm:mt-8">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                       <div>
                         <h3 className="text-text text-lg font-semibold">Progress Over Time</h3>
-                        <p className="text-text-muted mt-1 text-sm leading-5">{isPlank ? 'Track how long you can hold a plank.' : 'Choose which metric you want to track in the chart.'}</p>
+                        <p className="text-text-muted mt-1 text-sm leading-5">{isTimeExercise ? 'Track your duration over time.' : isRepsExercise ? 'Track your repetitions over time.' : 'Choose which metric you want to track in the chart.'}</p>
                       </div>
 
                       <div className="border-border bg-background flex w-full rounded-xl border p-1 sm:w-fit" role="group" aria-label="Select chart metric">
-                        {isPlank ? (
+                        {isTimeExercise ? (
                           <span className="bg-info/15 text-info rounded-lg px-4 py-2 text-sm">Time (seconds)</span>
+                        ) : isRepsExercise ? (
+                          <span className="bg-info/15 text-info rounded-lg px-4 py-2 text-sm">Reps</span>
                         ) : (
                           <>
                             <Button
@@ -229,6 +275,7 @@ export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
                     <ExerciseChart history={history} metric={activeChartMetric} />
                   </div>
 
+                  {/* Training history */}
                   <div className="mt-7 min-w-0 sm:mt-8">
                     <div className="mb-4 sm:mb-5">
                       <h3 className="text-text text-lg font-semibold">Training History</h3>
@@ -290,24 +337,23 @@ export default function ExerciseProgress({ exerciseProgress, metric }: Props) {
                                 const isRepsRecord = newRepsRecords.has(entry);
                                 const isSecondsRecord = newSecondsRecords.has(entry);
 
+                                const result = isWeightExercise ? `${entry.weight ?? '—'} kg × ${entry.reps ?? '—'} reps` : isRepsExercise ? `${entry.reps ?? '—'} reps` : `${entry.seconds ?? '—'} seconds`;
+
                                 return (
                                   <div key={`${entry.loggedAt}-${index}`} className="hover:bg-surface-hover/20 flex flex-col gap-2 px-3 py-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4">
                                     <div className="flex min-w-0 items-center gap-3">
                                       <div className="border-border bg-surface-secondary/80 text-text-secondary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-semibold">{index + 1}</div>
 
                                       <div className="min-w-0">
-                                        <p className="text-text text-sm leading-5 font-semibold sm:text-base">{isPlank ? `${entry.seconds ?? 0} seconds` : `${entry.weight ?? 0} kg × ${entry.reps} reps`}</p>
-
+                                        <p className="text-text text-sm leading-5 font-semibold sm:text-base">{result}</p>
                                         <p className="text-text-muted mt-1 text-xs">Set {index + 1}</p>
                                       </div>
                                     </div>
 
                                     <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
-                                      {isPlank && isSecondsRecord && <RecordBadge label="Time Record" />}
-
-                                      {!isPlank && isWeightRecord && <RecordBadge label="Weight Record" />}
-
-                                      {!isPlank && isRepsRecord && <RecordBadge label="Reps Record" variant="green" />}
+                                      {isTimeExercise && isSecondsRecord && <RecordBadge label="Time Record" />}
+                                      {isWeightExercise && isWeightRecord && <RecordBadge label="Weight Record" />}
+                                      {(isWeightExercise || isRepsExercise) && isRepsRecord && <RecordBadge label="Reps Record" variant="green" />}
                                     </div>
                                   </div>
                                 );

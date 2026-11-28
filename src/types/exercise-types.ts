@@ -1,3 +1,4 @@
+import type { ProgressionMetric } from '@prisma/client';
 export interface ExerciseViewModel {
   id: number;
   name: string;
@@ -9,6 +10,7 @@ export interface ExerciseViewModel {
   description: string;
   instructions: string;
   techniqueTips: string | null;
+  progressionMetric: ProgressionMetric;
 }
 
 export interface WorkoutExerciseViewModel {
