@@ -124,15 +124,16 @@ model ExerciseMuscle {
 }
 
 model Exercise {
-  id            Int       @id @default(autoincrement())
-  name          String
-  slug          String?   @unique @db.VarChar(191)
-  equipment     String?   @db.VarChar(50)
-  imagePath     String?
-  description   String    @db.Text
-  instructions  String    @db.Text
-  techniqueTips String?   @db.Text
-  archivedAt    DateTime?
+  id                Int       @id @default(autoincrement())
+  name              String
+  slug              String?   @unique @db.VarChar(191)
+  equipment         String?   @db.VarChar(50)
+  progressionMetric ProgressionMetric @default(WEIGHT)
+  imagePath         String?
+  description       String    @db.Text
+  instructions      String    @db.Text
+  techniqueTips     String?   @db.Text
+  archivedAt        DateTime?
 
   userId Int
   user   User @relation(fields: [userId], references: [id])

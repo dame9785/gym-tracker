@@ -25,6 +25,7 @@ export class ExerciseMapper {
       primaryMuscle: primaryMuscle?.muscleGroup.name ?? '',
       secondaryMuscles,
       equipment: exercise.equipment,
+      progressionMetric: exercise.progressionMetric,
       imagePath: exercise.imagePath,
       description: exercise.description,
       instructions: exercise.instructions,

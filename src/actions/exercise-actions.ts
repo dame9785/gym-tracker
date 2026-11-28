@@ -79,6 +79,7 @@ export async function registerExerciseAction(formData: FormData): Promise<AppAct
       description: getOptionalString(formData, 'description') ?? '',
       instructions: getOptionalString(formData, 'instructions') ?? '',
       techniqueTips: getOptionalString(formData, 'techniqueTips') ?? '',
+      progressionMetric: getOptionalString(formData, 'progressionMetric') ?? 'WEIGHT',
     };
 
     const validation = registerExerciseSchema.safeParse(dto);
@@ -161,7 +162,7 @@ export async function updateExerciseAction(id: number, formData: FormData): Prom
 
     const dto: Record<string, unknown> = {};
 
-    const stringFields = ['name', 'primaryMuscle', 'equipment', 'description', 'instructions', 'techniqueTips'] as const;
+    const stringFields = ['name', 'primaryMuscle', 'equipment', 'progressionMetric', 'description', 'instructions', 'techniqueTips'] as const;
 
     for (const field of stringFields) {
       const value = getOptionalString(formData, field);

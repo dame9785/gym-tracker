@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProgressionMetric } from '@prisma/client';
 
 // --------------------------------------------------
 // Shared schemas
@@ -23,6 +24,8 @@ const exerciseBaseSchema = z.object({
     .refine((muscles) => new Set(muscles.map((muscle) => muscle.toLowerCase())).size === muscles.length, 'Secondary muscle groups cannot contain duplicates.'),
 
   equipment: optionalTextSchema(50, 'Equipment can be maximum 50 characters long.'),
+
+  progressionMetric: z.nativeEnum(ProgressionMetric).default(ProgressionMetric.WEIGHT),
 
   description: z.string().trim().min(10, 'Description must be at least 10 characters long.').max(2000, 'Description can be maximum 2000 characters long.'),
 

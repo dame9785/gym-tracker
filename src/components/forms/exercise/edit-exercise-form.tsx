@@ -45,6 +45,7 @@ export default function EditExercise({ exericse }: Props) {
     description: exericse.description,
     instructions: exericse.instructions,
     techniqueTips: exericse.techniqueTips ?? '',
+    progressionMetric: exericse.progressionMetric,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -127,6 +128,7 @@ export default function EditExercise({ exericse }: Props) {
       description: formData.description,
       instructions: formData.instructions,
       techniqueTips: formData.techniqueTips ?? '',
+      progressionMetric: formData.progressionMetric,
     });
 
     if (!validation.success) {
@@ -172,6 +174,9 @@ export default function EditExercise({ exericse }: Props) {
 
       if (selectedImage) {
         submission.set('image', selectedImage);
+      }
+      if (validated.progressionMetric !== undefined) {
+        submission.set('progressionMetric', validated.progressionMetric);
       }
 
       const response = await updateExerciseAction(exericse.id, submission);
@@ -240,6 +245,21 @@ export default function EditExercise({ exericse }: Props) {
               error={errors.equipment}
             >
               <FormInput id="equipment" name="equipment" type="text" placeholder="e.g. Kettlebell or dumbbells" value={formData.equipment ?? ''} onChange={handleChange} maxLength={50} disabled={isSaving} aria-invalid={!!errors.equipment} />
+            </FormField>
+
+            <FormField htmlFor="progressionMetric" label="Progression metric" required error={errors.progressionMetric} hint="Choose what you want to track for this exercise.">
+              <select
+                id="progressionMetric"
+                name="progressionMetric"
+                value={formData.progressionMetric ?? 'WEIGHT'}
+                onChange={handleChange}
+                disabled={isSaving}
+                className="border-border bg-surface text-text focus:border-primary focus:ring-primary/20 min-h-12 w-full rounded-xl border px-4 text-sm transition outline-none focus:ring-2"
+              >
+                <option value="WEIGHT">Weight (kg)</option>
+                <option value="REPS">Repetitions</option>
+                <option value="TIME">Time (seconds)</option>
+              </select>
             </FormField>
           </div>
         </section>
