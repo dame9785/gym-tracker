@@ -18,42 +18,56 @@ export default class ProgressService {
       const loggedAt = session.finishedAt.toISOString();
 
       for (const sessionExercise of session.exercises) {
-        const exercise = sessionExercise.workoutExercise.exercise;
+        const exerciseId = sessionExercise.workoutExercise.exerciseId;
 
-        let exerciseProgress = exerciseMap.get(exercise.id);
+        let exerciseProgress = exerciseMap.get(exerciseId);
 
         if (!exerciseProgress) {
           exerciseProgress = {
-            exerciseId: exercise.id,
-            exerciseName: exercise.name,
-            equipment: exercise.equipment,
+            exerciseId,
+            exerciseName: sessionExercise.exerciseName,
+            equipment: sessionExercise.exerciseEquipment,
+            progressionMetric: sessionExercise.progressionMetric,
             history: [],
           };
 
-          exerciseMap.set(exercise.id, exerciseProgress);
+          exerciseMap.set(exerciseId, exerciseProgress);
         }
 
-        const isPlank = /plank/i.test(exercise.name);
-
         for (const set of sessionExercise.sets) {
-          if (isPlank) {
-            exerciseProgress.history.push({
-              weight: set.actualWeight ?? 0,
-              reps: set.actualReps ?? 0,
-              seconds: set.actualSeconds ?? 0,
-              loggedAt,
-            });
+          switch (sessionExercise.progressionMetric) {
+            case 'WEIGHT':
+              if (set.actualWeight !== null && set.actualReps !== null) {
+                exerciseProgress.history.push({
+                  weight: set.actualWeight,
+                  reps: set.actualReps,
+                  seconds: null,
+                  loggedAt,
+                });
+              }
+              break;
 
-            continue;
-          }
+            case 'REPS':
+              if (set.actualReps !== null) {
+                exerciseProgress.history.push({
+                  weight: null,
+                  reps: set.actualReps,
+                  seconds: null,
+                  loggedAt,
+                });
+              }
+              break;
 
-          if (set.actualWeight !== null && set.actualReps !== null) {
-            exerciseProgress.history.push({
-              weight: set.actualWeight,
-              reps: set.actualReps,
-              seconds: set.actualSeconds ?? 0,
-              loggedAt,
-            });
+            case 'TIME':
+              if (set.actualSeconds !== null) {
+                exerciseProgress.history.push({
+                  weight: null,
+                  reps: null,
+                  seconds: set.actualSeconds,
+                  loggedAt,
+                });
+              }
+              break;
           }
         }
       }
