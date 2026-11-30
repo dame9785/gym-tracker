@@ -1,0 +1,175 @@
+.weekSelector {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  min-width: 0;
+  margin-bottom: 1rem;
+}
+
+.dayButton {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+
+  padding: 0.5rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-normal),
+    border-color var(--transition-normal),
+    color var(--transition-normal);
+}
+
+.dayButton:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-surface-hover);
+}
+
+.dayButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dayButtonSelected {
+  border-color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.dayButtonSelected:hover {
+  border-color: var(--color-primary);
+}
+
+.dayName {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dayNameFull {
+  display: none;
+}
+
+.dayIndicator {
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.todayIndicator {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+.todayLabel {
+  display: none;
+  color: var(--color-primary);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.emptyIndicator {
+  height: 0.375rem;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+.navigationButton {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-button);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.navigationButton:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.navigationButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 360px) {
+  .weekSelector {
+    gap: 0.375rem;
+  }
+
+  .dayButton {
+    gap: 0.375rem;
+    padding: 0.75rem 0.125rem;
+    border-radius: var(--radius-card);
+  }
+
+  .dayNameShort {
+    display: none;
+  }
+
+  .dayNameFull {
+    display: block;
+  }
+
+  .dayIndicator {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .todayIndicator {
+    display: none;
+  }
+
+  .todayLabel {
+    display: block;
+  }
+
+  .emptyIndicator {
+    height: 0.75rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .weekSelector {
+    gap: 0.5rem;
+  }
+
+  .dayName {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayButton,
+  .navigationButton {
+    transition: none;
+  }
+}

@@ -7,10 +7,11 @@ import { getISOWeek } from 'date-fns';
 import type { WeeklyWorkoutViewModel } from '@/types/workout-types';
 
 import { WORKOUT_STATUS_CONFIG } from '@/components/shared/workout-status';
-import Button from '@/components/button/button';
 import SelectedWorkout from './selected-workout';
 import Modal from '@/components/modal/modal';
 import WorkoutDayCard from './workout-day-card';
+
+import styles from '@/app/styles/weekly-overview.module.css';
 
 interface WeeklyOverviewProps {
   workouts: WeeklyWorkoutViewModel[];
@@ -80,6 +81,14 @@ export default function WeeklyOverview({ workouts }: WeeklyOverviewProps) {
   const selectedDay = week[selectedDayIndex];
   const selectedDayWorkout = getWorkoutForDay(selectedDay.name);
 
+  const selectPreviousDay = () => {
+    setManualSelectedDayIndex((current) => ((current ?? todayIndex ?? 0) + 6) % 7);
+  };
+
+  const selectNextDay = () => {
+    setManualSelectedDayIndex((current) => ((current ?? todayIndex ?? 0) + 1) % 7);
+  };
+
   return (
     <section className="min-w-0">
       <h3 className="mb-4 px-1 text-xl font-semibold sm:mb-6 sm:px-2.5 sm:text-2xl">
@@ -89,42 +98,30 @@ export default function WeeklyOverview({ workouts }: WeeklyOverviewProps) {
       {/* Mobile and tablet view */}
       <div className="mt-5 lg:hidden">
         {/* Week selector */}
-        <div className="mb-4 grid min-w-0 grid-cols-7 gap-1 min-[360px]:gap-1.5 sm:gap-2">
+        <div className={styles.weekSelector}>
           {week.map((day, index) => {
             const workout = getWorkoutForDay(day.name);
             const isSelected = selectedDayIndex === index;
             const isToday = todayIndex === index;
 
             return (
-              <Button
-                key={day.name}
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setManualSelectedDayIndex(index)}
-                ariaLabel={`${day.name}${isToday ? ', today' : ''}`}
-                ariaPressed={isSelected}
-                className={`!flex !w-full !min-w-0 !flex-col !items-center !justify-center !gap-1 !rounded-lg !border !px-0 !py-2 transition-all duration-200 min-[360px]:!rounded-xl min-[360px]:!py-3 ${
-                  isSelected ? '!border-primary !bg-primary/15 !text-primary !shadow-lg !shadow-black/20' : '!border-border !bg-background/80 !text-text-secondary hover:!border-border-hover'
-                }`}
-                contentClassName="!flex !w-full !flex-col !items-center !justify-center !gap-1"
-              >
-                <span className="text-xs font-semibold min-[360px]:hidden">{day.mobile}</span>
+              <button key={day.name} type="button" onClick={() => setManualSelectedDayIndex(index)} aria-label={`${day.name}${isToday ? ', today' : ''}`} aria-pressed={isSelected} className={`${styles.dayButton} ${isSelected ? styles.dayButtonSelected : ''}`}>
+                <span className={`${styles.dayName} ${styles.dayNameShort}`}>{day.mobile}</span>
 
-                <span className="hidden text-xs font-semibold min-[360px]:inline sm:text-sm">{day.short}</span>
+                <span className={`${styles.dayName} ${styles.dayNameFull}`}>{day.short}</span>
 
-                <span className="flex h-4 w-4 items-center justify-center min-[360px]:h-5 min-[360px]:w-5">{getDayIndicator(workout)}</span>
+                <span className={styles.dayIndicator}>{getDayIndicator(workout)}</span>
 
                 {isToday ? (
                   <>
-                    <span className="bg-primary h-1.5 w-1.5 rounded-full min-[360px]:hidden" aria-hidden="true" />
+                    <span className={styles.todayIndicator} aria-hidden="true" />
 
-                    <span className="text-primary hidden text-[10px] font-bold min-[360px]:inline sm:text-xs">IDAG</span>
+                    <span className={styles.todayLabel}>IDAG</span>
                   </>
                 ) : (
-                  <span className="h-1.5 min-[360px]:h-3" />
+                  <span className={styles.emptyIndicator} />
                 )}
-              </Button>
+              </button>
             );
           })}
         </div>
@@ -157,14 +154,14 @@ export default function WeeklyOverview({ workouts }: WeeklyOverviewProps) {
         />
 
         {/* Previous / next day */}
-        <div className="mt-3 flex items-center justify-between">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setManualSelectedDayIndex((current) => ((current ?? todayIndex ?? 0) + 6) % 7)} className="!text-text-secondary hover:!bg-surface-hover hover:!text-text !px-3 !py-2 !text-sm !font-medium">
+        <div className={styles.navigation}>
+          <button type="button" className={styles.navigationButton} onClick={selectPreviousDay}>
             ← Föregående
-          </Button>
+          </button>
 
-          <Button type="button" variant="ghost" size="sm" onClick={() => setManualSelectedDayIndex((current) => ((current ?? todayIndex ?? 0) + 1) % 7)} className="!text-text-secondary hover:!bg-surface-hover hover:!text-text !px-3 !py-2 !text-sm !font-medium">
+          <button type="button" className={styles.navigationButton} onClick={selectNextDay}>
             Nästa →
-          </Button>
+          </button>
         </div>
       </div>
 
