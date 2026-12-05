@@ -51,6 +51,19 @@ async function validateImageContent(image: File): Promise<void> {
   if (!matches) {
     throw new Error('Invalid image file.');
   }
+
+  if (image.type === 'image/webp') {
+    const webpMarker = new Uint8Array(await image.slice(8, 12).arrayBuffer());
+    const isWebp =
+      webpMarker[0] === 0x57 &&
+      webpMarker[1] === 0x45 &&
+      webpMarker[2] === 0x42 &&
+      webpMarker[3] === 0x50;
+
+    if (!isWebp) {
+      throw new Error('Invalid image file.');
+    }
+  }
 }
 
 // --------------------------------------------------
