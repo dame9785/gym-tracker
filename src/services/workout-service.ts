@@ -8,6 +8,13 @@ import type { WorkoutViewModel, WorkoutDetailsResult, WorkoutListResult } from '
 
 import type { AddWorkoutDto, UpdateWorkoutDto } from '@/schemas/workout-schemas';
 
+export class WorkoutNotFoundError extends Error {
+  constructor() {
+    super('Could not find workout.');
+    this.name = 'WorkoutNotFoundError';
+  }
+}
+
 export class WorkoutService {
   private readonly workoutRepository = new WorkoutRepository();
   private readonly exerciseRepository = new ExerciseRepository();
@@ -24,7 +31,7 @@ export class WorkoutService {
     const workout = await this.workoutRepository.update(id, dto, userId);
 
     if (!workout) {
-      throw new Error('Could not find workout.');
+      throw new WorkoutNotFoundError();
     }
 
     return WorkoutMapper.workoutDtoToViewModel(workout);
@@ -50,7 +57,7 @@ export class WorkoutService {
     const workout = await this.workoutRepository.getById(id, userId);
 
     if (!workout) {
-      throw new Error('Could not find workout.');
+      throw new WorkoutNotFoundError();
     }
 
     const exercises = await this.exerciseRepository.getAllExersise(userId);

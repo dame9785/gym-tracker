@@ -259,13 +259,11 @@ For local development:
 npm run db:migrate:dev
 ```
 
-### 6. Seed the Database
+### 6. Keep the Database Empty (Buyer Handover)
 
-To populate the database with predefined food products:
+For a clean buyer installation, do not run any seed command. After applying migrations, the database contains the application schema without imported production records or seeded rows. The buyer can choose to add their own catalogue data later.
 
-```bash
-npm run db:seed
-```
+The optional product catalogue seed command is `npm run db:seed`, but it inserts product rows and must not be run when the handover database is required to remain completely empty.
 
 ### 7. Start the Development Server
 
@@ -379,7 +377,7 @@ prisma/migrations/
 
 ### Database Seeding
 
-GymTracker includes database seed scripts for predefined food products.
+GymTracker includes optional database seed scripts for predefined food products. These scripts insert rows; do not run them for a buyer handover that must remain completely empty.
 
 | Task                      | Command                      |
 | ------------------------- | ---------------------------- |

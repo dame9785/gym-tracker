@@ -15,7 +15,13 @@
     "db:seed": "tsx prisma/seeds/products.ts",
     "db:seed:local": "dotenv -e .env -- npm run db:seed",
     "db:seed:production": "dotenv -e .env.production.local -- npm run db:seed",
-    "db:seed:all": "npm run db:seed:local && npm run db:seed:production"
+    "db:seed:all": "npm run db:seed:local && npm run db:seed:production",
+    "admin:promote": "dotenv -e .env -- tsx prisma/scripts/promote-admin.ts"
+  },
+  "overrides": {
+    "@vercel/oidc": {
+      "@vercel/cli-config": "0.3.8"
+    }
   },
   "prisma": {
     "seed": "tsx prisma/seeds/products.ts"
@@ -28,8 +34,7 @@
     "date-fns": "^4.4.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.26.0",
-    "next": "16.2.10",
-    "prisma": "^6.19.3",
+    "next": "^16.5.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",
@@ -46,10 +51,11 @@
     "@types/react-dom": "^19",
     "dotenv-cli": "^11.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "^16.5.0",
     "knip": "^6.45.1",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

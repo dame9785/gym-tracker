@@ -1,5 +1,18 @@
+import type { Metadata } from 'next';
+
 import { requireAuth } from '@/lib/auth';
 import Sidebar from '@/components/sidebar/Sidebar';
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
+};
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   await requireAuth();
