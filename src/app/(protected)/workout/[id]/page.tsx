@@ -1,11 +1,11 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
 import WorkoutDetails from '@/components/workout/workout-details';
 import ErrorMessage from '@/components/ui/error-message';
 import Header from '@/components/layout/page-header';
 import PageContainer from '@/components/layout/page-container';
 
-import { WorkoutService } from '@/services/workout-service';
+import { WorkoutService, WorkoutNotFoundError } from '@/services/workout-service';
 import { WorkoutSessionService } from '@/services/workout-session-service';
 
 import { requireAuth } from '@/lib/auth';
@@ -24,7 +24,7 @@ export default async function WorkoutPage({ params }: PageProps) {
   const workoutId = Number(id);
 
   if (!Number.isSafeInteger(workoutId) || workoutId <= 0) {
-    redirect('/workout');
+    notFound();
   }
 
   const workoutService = new WorkoutService();
@@ -36,6 +36,10 @@ export default async function WorkoutPage({ params }: PageProps) {
   try {
     [workout, sessionResponse] = await Promise.all([workoutService.getById(workoutId, user.userId), workoutSessionService.getLatestCompletedByWorkoutId(workoutId, user.userId)]);
   } catch (error: unknown) {
+    if (error instanceof WorkoutNotFoundError) {
+      notFound();
+    }
+
     console.error('Failed to load workout details:', error);
 
     return (
