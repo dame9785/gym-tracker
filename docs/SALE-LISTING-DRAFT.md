@@ -53,7 +53,7 @@ The following are excluded unless explicitly listed in the signed agreement:
 
 ## Business and usage information — seller must complete
 
-- Current live demo URL: [insert and verify]
+- Current live demo URL: https://gym-tracker-djanar97.vercel.app (seller confirms the domain is working; feature-level verification is still pending)
 - Domain included in sale: [yes/no; identify domain]
 - Monthly active users: [verified number or “not disclosed”]
 - Paying customers: [verified number or “none”]
