@@ -15,7 +15,8 @@
     "db:seed": "tsx prisma/seeds/products.ts",
     "db:seed:local": "dotenv -e .env -- npm run db:seed",
     "db:seed:production": "dotenv -e .env.production.local -- npm run db:seed",
-    "db:seed:all": "npm run db:seed:local && npm run db:seed:production"
+    "db:seed:all": "npm run db:seed:local && npm run db:seed:production",
+    "admin:promote": "dotenv -e .env -- tsx prisma/scripts/promote-admin.ts"
   },
   "overrides": {
     "@vercel/oidc": {
