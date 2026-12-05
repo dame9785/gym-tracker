@@ -20,6 +20,7 @@ const exerciseBaseSchema = z.object({
 
   secondaryMuscles: z
     .array(muscleNameSchema)
+    .max(10, 'A maximum of 10 secondary muscle groups is allowed.')
     .default([])
     .refine((muscles) => new Set(muscles.map((muscle) => muscle.toLowerCase())).size === muscles.length, 'Secondary muscle groups cannot contain duplicates.'),
 
