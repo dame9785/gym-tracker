@@ -8,7 +8,7 @@ Confirm each item in the signed agreement and asset inventory:
 
 - Git repository and source code at the agreed commit.
 - Prisma schema and complete migration history.
-- Seed scripts and documented sample data.
+- Database schema and migration history only; no production records, test accounts or sample rows.
 - Setup, environment-variable and deployment documentation.
 - Application screenshots and other original project assets that the seller is entitled to transfer.
 - Any domain, brand, social account, hosting project or storage resource only if explicitly listed and legally transferable.
@@ -31,9 +31,9 @@ Do not transfer personal account passwords or reuse the seller's API keys. Rotat
 2. Install the Node.js version stated in the README and run `npm ci`.
 3. Configure all required environment variables using buyer-owned services.
 4. Run `npm run db:generate`.
-5. Create an empty MySQL database and a separate shadow database.
-6. Review the migration history, then run `npm run db:migrate:deploy`.
-7. Run `npm run db:seed` if sample food catalogue data is wanted.
+5. Create a new, empty MySQL database and a separate shadow database.
+6. Review the migration history, then run `npm run db:migrate:deploy`. This creates the tables and constraints without copying production records.
+7. Do not run `npm run db:seed`, `npm run db:seed:local`, `npm run db:seed:production` or `npm run db:seed:all` for the handover database. Do not import the production SQL export. The delivered database must contain zero rows; the buyer can decide independently whether to add their own catalogue data later.
 8. Run `npm run typecheck`, `npm run lint` and `npm run build`.
 9. Deploy to a buyer-owned hosting project.
 10. Test registration, login, password reset, image upload, workout tracking, weight history, nutrition and admin access.
@@ -43,7 +43,7 @@ Do not run development migration or seed commands against a production database 
 ## Data and privacy
 
 - Do not hand over real users' personal data unless the sale agreement, lawful basis, privacy notices and applicable data-protection requirements have been reviewed.
-- Prefer transferring source code and empty infrastructure, not real user records.
+- Transfer source code and database migrations only. The buyer's database must be newly created and contain the schema but zero rows. Do not provide production SQL exports, real user records, test accounts or seeded catalogue rows.
 - If any personal data must be migrated, document the data categories, purpose, legal basis, security controls, retention and deletion plan.
 - Remove test accounts, tokens, logs and personal information from demo environments before publishing screenshots or access details.
 
@@ -62,7 +62,7 @@ A buyer can only receive rights the seller actually owns or is authorized to tra
 ## Closing checklist
 
 - [ ] Buyer has inspected a working demo.
-- [ ] Buyer has received the agreed source commit and verified a fresh install.
+- [ ] Buyer has received the agreed source commit and verified a fresh install against a newly created, schema-only database with zero rows.
 - [ ] Asset inventory and exclusions are signed.
 - [ ] Intellectual-property and third-party-license review is complete.
 - [ ] Payment and escrow conditions are satisfied.
